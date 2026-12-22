@@ -1,0 +1,44 @@
+name: Preprocessing Dataset
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "telco_churn_raw/**"
+      - "preprocessing/automate_*.py"
+      - "requirements.txt"
+      - ".github/workflows/preprocessing.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preprocessing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12.7
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run preprocessing
+        run: python preprocessing/automate_Rifqi-Alan-Maulana.py
+
+      - name: Upload dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: telco_churn_preprocessing
+          path: preprocessing/telco_churn_preprocessing
+
+      - name: Commit dataset terbaru
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preprocessing/telco_churn_preprocessing
+          git diff --cached --quiet || (git commit -m "Update dataset hasil preprocessing" && git push)
